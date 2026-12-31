@@ -1,0 +1,90 @@
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  application:
+    name: seckill-system
+  profiles:
+    active: local
+  jackson:
+    time-zone: GMT+8
+    date-format: yyyy-MM-dd HH:mm:ss
+  sql:
+    init:
+      encoding: UTF-8
+  redis:
+    host: ${REDIS_HOST:127.0.0.1}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
+    database: ${REDIS_DB:0}
+    timeout: 3000ms
+    lettuce:
+      pool:
+        max-active: 64
+        max-idle: 16
+        min-idle: 4
+        max-wait: 2000ms
+  rabbitmq:
+    host: ${RABBITMQ_HOST:127.0.0.1}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    virtual-host: /
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    listener:
+      simple:
+        acknowledge-mode: manual
+        concurrency: 4
+        max-concurrency: 16
+        prefetch: 50
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    db-config:
+      id-type: auto
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+# 秒杀核心业务参数
+seckill:
+  # stock.backend: redis(Lua原子预扣，生产) | memory(本地原子实现，单测/无Redis演示)
+  stock:
+    backend: redis
+  # mq.backend: rabbitmq(生产削峰) | memory(内存异步队列，本地零依赖运行)
+  mq:
+    backend: memory
+    memory-consumers: 4
+    memory-queue-capacity: 20000
+  # 限流参数
+  rate-limit:
+    enabled: true
+    user-window-ms: 1000
+    user-max-requests: 20
+    sku-window-ms: 1000
+    sku-max-requests: 2000
+  # 订单超时未支付时间（秒）
+  order-timeout-seconds: 900
+  # 本地缓存过期时间（毫秒）
+  local-cache-ttl-ms: 30000
+  # 待处理流水补偿扫描间隔（毫秒）
+  retry-interval-ms: 5000

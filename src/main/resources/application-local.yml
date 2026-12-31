@@ -1,0 +1,23 @@
+# 本地快速启动：H2 内存库 + 本机真实 Redis + 内存异步削峰队列
+# 零 Docker 依赖，可直接验证 Redis Lua 原子扣减与完整异步下单链路
+spring:
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:seckill;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:sql/schema-h2.sql
+      data-locations: classpath:sql/data-h2.sql
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+seckill:
+  stock:
+    backend: redis
+  mq:
+    backend: memory

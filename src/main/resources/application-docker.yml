@@ -1,0 +1,17 @@
+# 完整生产栈：MySQL 8 + Redis 7 + RabbitMQ 3
+# 启动前置：docker compose -f docker-compose.yml up -d
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/seckill?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:root123456}
+  sql:
+    init:
+      mode: never
+
+seckill:
+  stock:
+    backend: redis
+  mq:
+    backend: rabbitmq
